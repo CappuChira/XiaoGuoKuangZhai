@@ -41,6 +41,13 @@ def lint_text(text: str) -> list[str]:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             errors.append(f"[FORBIDDEN] 触发禁用红线（{name}）：命中 '{match.group(0)}'")
+
+    c_match = re.search(r"【主轨一】.*C\s*轴", text)
+    l_match = re.search(r"【主轨二】.*L\s*轴", text)
+    if not c_match or not l_match:
+        errors.append("[MISSING] 缺少双轨并列主标识：【主轨一】C 轴 与 【主轨二】L 轴")
+    elif c_match.start() > l_match.start():
+        errors.append("[ORDER] 违反双轨顺序：C 轴必须排在 L 轴前面")
     return errors
 
 
